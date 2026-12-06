@@ -1,12 +1,6 @@
 #pragma once
 
 #include "BoardGame_Framework.h"
-#include <array>
-#include <memory>
-#include <optional>
-#include <string>
-#include <vector>
-#include <iostream>
 
 using namespace bgf;
 using namespace std;
@@ -14,15 +8,11 @@ using namespace std;
 class NumericalBoard : public bgf::Board<char>
 {
 private:
-    bool used_number[10];
+    bool used_number[10]{false};
 
 public:
-    NumericalBoard() : Board<char>(3, 3, '0')
+    NumericalBoard() : Board<char>(3, 3, ' ')
     {
-        for (int i = 0; i < 10; i++)
-        {
-            used_number[i] = false;
-        }
     }
     bool update_board(const Move<char> &move) override
     {
@@ -31,19 +21,23 @@ public:
             cout << "Out of Bounds\n";
             return false;
         }
-        if (board[move.get_x()][move.get_y()] != '0')
+        if (board[move.get_x()][move.get_y()] != ' ')
         {
             cout << "This cell taken\n";
             return false;
         }
         int num = move.get_symbol() - '0';
-        if (num < 1 || num > 9 || used_number[num])
+        if (num < 1 || num > 9)
         {
-            cout << "Invalid\n";
+            cout << "Invalid Number\n";
+            return false;
+        }
+        else if (used_number[num])
+        {
+            cout << "Used Number\n";
             return false;
         }
         char sym = move.get_symbol();
-        bool is_odd = (num % 2 != 0);
         board[move.get_x()][move.get_y()] = sym;
         used_number[num] = true;
         n_moves++;
@@ -53,22 +47,22 @@ public:
     {
         for (int i = 0; i < 3; i++)
         {
-            if (board[i][0] != '0' && board[i][1] != '0' && board[i][2] != '0' &&
+            if (board[i][0] != ' ' && board[i][1] != ' ' && board[i][2] != ' ' &&
                 (board[i][0] - '0') + (board[i][1] - '0') + (board[i][2] - '0') == 15)
                 return true;
         }
         for (int j = 0; j < 3; j++)
         {
-            if (board[0][j] != '0' && board[1][j] != '0' && board[2][j] != '0' &&
+            if (board[0][j] != ' ' && board[1][j] != ' ' && board[2][j] != ' ' &&
                 (board[0][j] - '0') + (board[1][j] - '0') + (board[2][j] - '0') == 15)
                 return true;
         }
 
-        if (board[0][0] != '0' && board[1][1] != '0' && board[2][2] != '0' &&
+        if (board[0][0] != ' ' && board[1][1] != ' ' && board[2][2] != ' ' &&
             (board[0][0] - '0') + (board[1][1] - '0') + (board[2][2] - '0') == 15)
             return true;
 
-        if (board[0][2] != '0' && board[1][1] != '0' && board[2][0] != '0' &&
+        if (board[0][2] != ' ' && board[1][1] != ' ' && board[2][0] != ' ' &&
             (board[0][2] - '0') + (board[1][1] - '0') + (board[2][0] - '0') == 15)
             return true;
 
@@ -76,7 +70,7 @@ public:
     }
     bool is_draw(const Player<char> &player) const override
     {
-        return n_moves == 9;
+        return n_moves == 9 && !is_win(player);
     }
     vector<Move<char>> get_valid_moves(char symbol) const override
     {
@@ -85,14 +79,16 @@ public:
         {
             for (int j = 0; j < 3; j++)
             {
-                if (board[i][j] == '0')
+                if (board[i][j] == ' ')
                 {
                     for (int n = 1; n <= 9; n++)
                     {
                         if (!used_number[n])
                         {
-                            if (symbol == 'O' && n % 2 != 0) moves.push_back(Move<char>(i, j, (char)('0' + n)));
-                            if (symbol == 'E' && n % 2 == 0) moves.push_back(Move<char>(i, j, (char)('0' + n)));
+                            if (symbol == 'O' && n % 2 != 0)
+                                moves.push_back(Move<char>(i, j, (char)('0' + n)));
+                            else if (symbol == 'E' && n % 2 == 0)
+                                moves.push_back(Move<char>(i, j, (char)('0' + n)));
                         }
                     }
                 }
@@ -108,35 +104,44 @@ public:
     NumericalConsoleUI() : ConsoleUI<char>(3) {}
     array<shared_ptr<Player<char>>, 2> setup_players() override
     {
-        auto p1 = make_shared<Player<char>>("Player 1 (odd)", 'O', PlayerType::HUMAN);
-        auto p2 = make_shared<Player<char>>("Player 2 (even)", 'E', PlayerType::HUMAN);
+        auto p1 = make_shared<Player<char>>("Player 1 ", 'O', PlayerType::HUMAN);
+        auto p2 = make_shared<Player<char>>("Player 2 ", 'E', PlayerType::HUMAN);
         return {p1, p2};
     }
     optional<Move<char>> get_human_move(const Player<char> &player) override
     {
-        int x, y, num;
+        int x, y;
+        char num;
 
         cout << "\n"
-             << player.get_name() << " turn\n";
-        if (player.get_symbol() == 'O')
-            cout << "Place odd number(1, 3, 5, 7, 9)\n";
-        else
-            cout << "Place even number(2, 4, 6, 8)\n";
-        cout << "Enter row (0 : 2), col (0 : 2) number: ";
-        cin >> x >> y >> num;
+             << player.get_name() << "\n"
+             << "Enter row (0 : 2), col (0 : 2) number: ";
+        if (!(cin >> x >> y))
+        {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return nullopt;
+        }
 
-        bool is_odd = (num % 2 != 0);
+        if (player.get_symbol() == 'O')
+            cout << "Place odd number(1, 3, 5, 7, 9): ";
+        else
+            cout << "Place even number(2, 4, 6, 8): ";
+
+        cin >> num;
+        cout << "===============================\n";
+
+        bool is_odd = (num - '0') % 2;
         if (player.get_symbol() == 'O' && !is_odd)
         {
-            cout << "Error player 1 must Choose odd";
+            cout << "Player 1 must Choose odd number!!";
             return nullopt;
         }
-        if (player.get_symbol() == 'E' && is_odd)
+        else if (player.get_symbol() == 'E' && is_odd)
         {
-            cout << "Error player 2 must Choose even";
+            cout << "Player 2 must Choose even number";
             return nullopt;
         }
-        char num_char = (char)('0' + num);
-        return Move<char>(x, y, num_char);
+        return Move<char>(x, y, num);
     }
 };
