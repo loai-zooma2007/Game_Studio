@@ -5,28 +5,30 @@
 using namespace bgf;
 using namespace std;
 
-class NumericalBoard : public bgf::Board<char>
+class NumericalBoard : public Board<char>
 {
 private:
     bool used_number[10]{false};
 
 public:
-    NumericalBoard() : Board<char>(3, 3, ' ')
-    {
-    }
+    NumericalBoard() : Board<char>(3, 3, ' ') {}
     bool update_board(const Move<char> &move) override
     {
-        if (!in_bounds(move.get_x(), move.get_y()))
+        const int row = move.get_x();
+        const int col = move.get_y();
+        const char symbol = move.get_symbol();
+
+        if (!in_bounds(row, col))
         {
             cout << "Out of Bounds\n";
             return false;
         }
-        if (board[move.get_x()][move.get_y()] != ' ')
+        if (board[row][col] != ' ')
         {
             cout << "This cell taken\n";
             return false;
         }
-        int num = move.get_symbol() - '0';
+        int num = symbol - '0';
         if (num < 1 || num > 9)
         {
             cout << "Invalid Number\n";
@@ -37,8 +39,7 @@ public:
             cout << "Used Number\n";
             return false;
         }
-        char sym = move.get_symbol();
-        board[move.get_x()][move.get_y()] = sym;
+        board[row][col] = symbol;
         used_number[num] = true;
         n_moves++;
         return true;
@@ -86,9 +87,9 @@ public:
                         if (!used_number[n])
                         {
                             if (symbol == 'O' && n % 2 != 0)
-                                moves.push_back(Move<char>(i, j, (char)('0' + n)));
+                                moves.emplace_back(i, j, (char)('0' + n));
                             else if (symbol == 'E' && n % 2 == 0)
-                                moves.push_back(Move<char>(i, j, (char)('0' + n)));
+                                moves.emplace_back(i, j, (char)('0' + n));
                         }
                     }
                 }
@@ -104,19 +105,19 @@ public:
     NumericalConsoleUI() : ConsoleUI<char>(3) {}
     array<shared_ptr<Player<char>>, 2> setup_players() override
     {
-        auto p1 = make_shared<Player<char>>("Player 1 ", 'O', PlayerType::HUMAN);
-        auto p2 = make_shared<Player<char>>("Player 2 ", 'E', PlayerType::HUMAN);
+        auto p1 = make_shared<Player<char>>("Player 1 (Odd)", 'O', PlayerType::HUMAN);
+        auto p2 = make_shared<Player<char>>("Player 2 (Even)", 'E', PlayerType::HUMAN);
         return {p1, p2};
     }
     optional<Move<char>> get_human_move(const Player<char> &player) override
     {
-        int x, y;
+        int Row, col;
         char num;
 
         cout << "\n"
              << player.get_name() << "\n"
              << "Enter row (0 : 2), col (0 : 2) number: ";
-        if (!(cin >> x >> y))
+        if (!(cin >> Row >> col))
         {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -142,6 +143,15 @@ public:
             cout << "Player 2 must Choose even number";
             return nullopt;
         }
-        return Move<char>(x, y, num);
+        return Move<char>(Row, col, num);
     }
 };
+
+inline void run_numerical_game()
+{
+    auto board = make_shared<NumericalBoard>();
+    auto ui = make_shared<NumericalConsoleUI>();
+    auto players = ui->setup_players();
+    GameEngine<char> game(board, players, ui);
+    game.run();
+}
