@@ -121,6 +121,25 @@ public:
 
 class VanishingTicTacToeConsoleUI : public ConsoleUI<char>
 {
+private:
+    PlayerType prompt_vanishing_player_type(const string &label)
+    {
+        int choice;
+        cout << "Choose " << label << " type:\n"
+             << "1. Human\n"
+             << "2. Random Computer\n> ";
+
+        while (!(cin >> choice) || choice < 1 || choice > 2)
+        {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid choice. Enter 1 or 2: ";
+        }
+        cout << "==============================\n";
+
+        return (choice == 2) ? PlayerType::RANDOM : PlayerType::HUMAN;
+    }
+
 public:
     VanishingTicTacToeConsoleUI() : ConsoleUI<char>(3) {}
 
@@ -133,7 +152,7 @@ public:
         {
             const string label = (i == 0) ? "Player 1" : "Player 2";
             const string name = prompt_player_name(label);
-            const PlayerType type = prompt_player_type(label);
+            const PlayerType type = prompt_vanishing_player_type(label);
 
             if (type == PlayerType::RANDOM)
             {
