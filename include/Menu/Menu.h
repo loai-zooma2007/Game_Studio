@@ -1,5 +1,7 @@
 #pragma once
 
+#include "FourInRow_Game.h"
+#include "SUS_Game.h"
 #include "_5x5TicTacToe.h"
 #include "4x4Tic-Tac-Toe.h"
 #include "Pyramid_TicTacToe.h"
@@ -42,6 +44,12 @@ void display_menu()
         cout << "=================\n";
         switch (choose)
         {
+        case '1':
+            run_four_in_row_game();
+            break;
+        case '2':
+            run_sus_game();
+            break;
         case '3':
             run_5x5_tic_tac_toe_game();
             break;

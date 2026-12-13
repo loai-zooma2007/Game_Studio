@@ -13,12 +13,17 @@ namespace gui4x4     { int run_gui(HINSTANCE hInstance, int nCmdShow); }
 namespace guimemory  { int run_gui(HINSTANCE hInstance, int nCmdShow); }
 namespace guipyramid { int run_gui(HINSTANCE hInstance, int nCmdShow); }
 
+namespace guisus     { int run_gui(HINSTANCE hInstance, int nCmdShow); }
+namespace guifourinrow { int run_gui(HINSTANCE hInstance, int nCmdShow); }
+
 namespace {
 
 enum ControlId : int {
     ID_4X4 = 101,
     ID_MEMORY,
     ID_PYRAMID,
+    ID_SUS,
+    ID_FOURINROW,
     ID_CONSOLE,
     ID_EXIT
 };
@@ -91,8 +96,10 @@ LRESULT CALLBACK LauncherProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         AddButton(hwnd, "4x4 Tic-Tac-Toe", ID_4X4, 95);
         AddButton(hwnd, "Memory Tic-Tac-Toe", ID_MEMORY, 150);
         AddButton(hwnd, "Pyramid Tic-Tac-Toe", ID_PYRAMID, 205);
-        AddButton(hwnd, "More games (console)", ID_CONSOLE, 260);
-        AddButton(hwnd, "Exit", ID_EXIT, 330);
+        AddButton(hwnd, "SUS", ID_SUS, 260);
+        AddButton(hwnd, "Four-in-a-row", ID_FOURINROW, 315);
+        AddButton(hwnd, "More games (console)", ID_CONSOLE, 370);
+        AddButton(hwnd, "Exit", ID_EXIT, 440);
         return 0;
     }
     case WM_COMMAND:
@@ -100,6 +107,8 @@ LRESULT CALLBACK LauncherProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         case ID_4X4:     RunGameWindow(hwnd, gui4x4::run_gui); break;
         case ID_MEMORY:  RunGameWindow(hwnd, guimemory::run_gui); break;
         case ID_PYRAMID: RunGameWindow(hwnd, guipyramid::run_gui); break;
+        case ID_SUS:       RunGameWindow(hwnd, guisus::run_gui); break;
+        case ID_FOURINROW: RunGameWindow(hwnd, guifourinrow::run_gui); break;
         case ID_CONSOLE: RunConsoleMenu(hwnd); break;
         case ID_EXIT:    DestroyWindow(hwnd); break;
         }
@@ -128,7 +137,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
 
     HWND hwnd = CreateWindowA("NexoLauncher", "NEXO",
         WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX,
-        CW_USEDEFAULT, CW_USEDEFAULT, 400, 440,
+        CW_USEDEFAULT, CW_USEDEFAULT, 400, 550,
         nullptr, nullptr, hInstance, nullptr);
 
     ShowWindow(hwnd, nCmdShow);

@@ -19,6 +19,8 @@ set(GAME_SOURCES
     "src/Games/Memory-Game.cpp"
     "src/Games/_5x5TicTacToe.cpp"
     "src/Games/Word_TicTacToe.cpp"
+    "src/Games/SUS_Game.cpp"
+    "src/Games/FourInRow_Game.cpp"
 )
 
 # ---------------------------------------------------------------
@@ -45,6 +47,8 @@ if(WIN32 AND BUILD_NEXO_GUI)
         UI/4x4Tic-Tac-Toe-Windows.cpp
         UI/Memory-Windows.cpp
         UI/Pyramid-Windows.cpp
+        UI/SUS-Windows.cpp
+        UI/FourInRow-Windows.cpp
         ${GAME_SOURCES}
     )
     target_include_directories(NEXO PRIVATE ${GAME_INCLUDE_DIRS})
