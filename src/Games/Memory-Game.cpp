@@ -233,3 +233,12 @@ optional<Move<char>> MemoryConsoleUI::get_human_move(const Player<char> &player)
 
     return Move<char>(x, y, player.get_symbol());
 }
+
+void run_memory_game()
+{
+    auto board = make_shared<MemoryBoard>();
+    auto ui = make_shared<MemoryConsoleUI>();
+    auto players = ui->setup_players();
+    GameEngine<char> game(board, players, ui);
+    game.run();
+}

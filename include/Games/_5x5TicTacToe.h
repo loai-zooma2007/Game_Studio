@@ -14,3 +14,13 @@ public:
     bool is_draw(const Player<char> &player) const override;
     vector<Move<char>> get_valid_moves(char symbol) const override;
 };
+
+class _5x5_AI_Player : public ConsoleUI<char>
+{
+};
+
+class _5x5ConsoleUI : public ConsoleUI<char>
+{
+};
+
+void run_5x5_tic_tac_toe_game();

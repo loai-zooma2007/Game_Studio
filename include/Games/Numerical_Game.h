@@ -147,7 +147,7 @@ public:
     }
 };
 
-inline void run_numerical_game()
+void run_numerical_game()
 {
     auto board = make_shared<NumericalBoard>();
     auto ui = make_shared<NumericalConsoleUI>();

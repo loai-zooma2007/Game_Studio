@@ -10,14 +10,14 @@
 using namespace bgf;
 using namespace std;
 
-class fourXfourBoard : public Board<char>
+class PyramidBoard : public Board<char>
 {
 private:
     static constexpr char BLANK = ' ';
-    bool count_line(int x, int y, int dx, int dy, char s, int need) const;
+    static constexpr char WALL = '#';
 
 public:
-    fourXfourBoard();
+    PyramidBoard();
     bool update_board(const Move<char> &move) override;
     bool undo_move(const Move<char> &move) override;
     bool is_win(const Player<char> &player) const override;
@@ -27,25 +27,25 @@ public:
     vector<Move<char>> get_valid_moves(char symbol) const override;
 };
 
-class fourXfourMinimaxPlayer : public Player<char>
+class PyramidMinimaxPlayer : public Player<char>
 {
 private:
-    static constexpr int MAX_DEPTH = 6;
-    
     char opponent_symbol() const;
-    int minimax(Board<char> &sim, int depth, int alpha, int beta, bool maximizing,
-                const Player<char> &self, const Player<char> &opp) const;
+    int minimax(Board<char> &sim_board, int depth, bool is_maximizing) const;
 
 public:
-    fourXfourMinimaxPlayer(string name, char symbol);
+    PyramidMinimaxPlayer(string name, char symbol);
+
     optional<Move<char>> choose_move() override;
 };
 
-class fourXfourConsoleUI : public ConsoleUI<char>
+class PyramidConsoleUI : public ConsoleUI<char>
 {
 public:
-    fourXfourConsoleUI();
+    PyramidConsoleUI();
 
     array<shared_ptr<Player<char>>, 2> setup_players() override;
     optional<Move<char>> get_human_move(const Player<char> &player) override;
 };
+
+void run_pyramid_tic_tac_toe_game();

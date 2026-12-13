@@ -188,7 +188,7 @@ public:
     }
 };
 
-inline void run_vanishing_tic_tac_toe_game()
+void run_vanishing_tic_tac_toe_game()
 {
     auto board = make_shared<VanishingTicTacToeBoard>();
     auto ui = make_shared<VanishingTicTacToeConsoleUI>();

@@ -277,3 +277,12 @@ optional<Move<char>> fourXfourConsoleUI::get_human_move(const Player<char> &play
 
     return Move<char>(tx, ty, player.get_symbol(), fx, fy);
 }
+
+void run_4x4_tic_tac_toe_game()
+{
+    auto board = make_shared<fourXfourBoard>();
+    auto ui = make_shared<fourXfourConsoleUI>();
+    auto players = ui->setup_players();
+    GameEngine<char> game(board, players, ui);
+    game.run();
+}

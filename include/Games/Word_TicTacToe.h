@@ -3,3 +3,5 @@
 
 using namespace bgf;
 using namespace std;
+
+void run_word_tic_tac_toe_game();

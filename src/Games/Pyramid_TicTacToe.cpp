@@ -1,4 +1,4 @@
-#include "Pyramid Tic-Tac-Toe.h"
+#include "Pyramid_TicTacToe.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
@@ -227,4 +227,13 @@ optional<Move<char>> PyramidConsoleUI::get_human_move(const Player<char> &player
     }
 
     return Move<char>(x, y, player.get_symbol());
+}
+
+void run_pyramid_tic_tac_toe_game()
+{
+    auto board = make_shared<PyramidBoard>();
+    auto ui = make_shared<PyramidConsoleUI>();
+    auto players = ui->setup_players();
+    GameEngine<char> game(board, players, ui);
+    game.run();
 }
