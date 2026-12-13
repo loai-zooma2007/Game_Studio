@@ -8,6 +8,8 @@
 #include "BoardGame_Framework.h"
 #include "4x4Tic-Tac-Toe.h"
 
+namespace gui4x4 {
+
 // UI Handles
 HWND g_cells[4][4];
 HWND g_statusText;
@@ -197,7 +199,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     return DefWindowProcA(hwnd, msg, wParam, lParam);
 }
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
+int run_gui(HINSTANCE hInstance, int nCmdShow) {
     WNDCLASSA wc = {};
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = hInstance;
@@ -219,3 +221,5 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
     }
     return 0;
 }
+
+} // namespace gui4x4

@@ -7,6 +7,8 @@
 #include "BoardGame_Framework.h"
 #include "Memory-Game.h"
 
+namespace guimemory {
+
 // UI Handles
 HWND g_cells[3][3];
 HWND g_statusText;
@@ -127,7 +129,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     return DefWindowProcA(hwnd, msg, wParam, lParam);
 }
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
+int run_gui(HINSTANCE hInstance, int nCmdShow) {
     WNDCLASSA wc = {};
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = hInstance;
@@ -149,3 +151,5 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
     }
     return 0;
 }
+
+} // namespace guimemory

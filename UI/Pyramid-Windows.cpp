@@ -5,7 +5,9 @@
 #include <array>
 
 #include "BoardGame_Framework.h"
-#include "Pyramid Tic-Tac-Toe.h"
+#include "Pyramid_TicTacToe.h"
+
+namespace guipyramid {
 
 // UI Handles - نستخدم 3x5 لكن بعض الخلايا لن تُنشأ (فهي جدران)
 HWND g_cells[3][5] = {};
@@ -126,7 +128,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     return DefWindowProcA(hwnd, msg, wParam, lParam);
 }
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
+int run_gui(HINSTANCE hInstance, int nCmdShow) {
     WNDCLASSA wc = {};
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = hInstance;
@@ -148,3 +150,5 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
     }
     return 0;
 }
+
+} // namespace guipyramid
