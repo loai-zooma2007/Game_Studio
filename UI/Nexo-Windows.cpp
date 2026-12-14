@@ -6,27 +6,43 @@
 #include <cstdio>
 #include <iostream>
 
-#include "Menu.h" // console menu (all games, including the console-only ones)
+#include "Menu.h" // console menu (all games)
 
 // Entry points of the separate game windows (defined in UI/*.cpp)
-namespace gui4x4     { int run_gui(HINSTANCE hInstance, int nCmdShow); }
-namespace guimemory  { int run_gui(HINSTANCE hInstance, int nCmdShow); }
-namespace guipyramid { int run_gui(HINSTANCE hInstance, int nCmdShow); }
-
-namespace guisus     { int run_gui(HINSTANCE hInstance, int nCmdShow); }
+namespace gui5x5       { int run_gui(HINSTANCE hInstance, int nCmdShow); }
+namespace guiword      { int run_gui(HINSTANCE hInstance, int nCmdShow); }
+namespace gui4x4       { int run_gui(HINSTANCE hInstance, int nCmdShow); }
+namespace guipyramid   { int run_gui(HINSTANCE hInstance, int nCmdShow); }
+namespace guinumerical { int run_gui(HINSTANCE hInstance, int nCmdShow); }
+namespace guivanishing { int run_gui(HINSTANCE hInstance, int nCmdShow); }
+namespace guimemory    { int run_gui(HINSTANCE hInstance, int nCmdShow); }
+namespace guisus       { int run_gui(HINSTANCE hInstance, int nCmdShow); }
 namespace guifourinrow { int run_gui(HINSTANCE hInstance, int nCmdShow); }
 
 namespace {
 
-enum ControlId : int {
-    ID_4X4 = 101,
-    ID_MEMORY,
-    ID_PYRAMID,
-    ID_SUS,
-    ID_FOURINROW,
-    ID_CONSOLE,
-    ID_EXIT
+// To add a game: declare its run_gui above and add one line here.
+struct GameEntry {
+    const char* label;
+    int (*run)(HINSTANCE, int);
 };
+
+const GameEntry kGames[] = {
+    { "5x5 Tic-Tac-Toe",        gui5x5::run_gui },
+    { "Word Tic-Tac-Toe",       guiword::run_gui },
+    { "4x4 Tic-Tac-Toe",        gui4x4::run_gui },
+    { "Pyramid Tic-Tac-Toe",    guipyramid::run_gui },
+    { "Numerical Tic-Tac-Toe",  guinumerical::run_gui },
+    { "Vanishing Tic-Tac-Toe",  guivanishing::run_gui },
+    { "Memory Game",            guimemory::run_gui },
+    { "SUS",                    guisus::run_gui },
+    { "Four-in-a-row",          guifourinrow::run_gui },
+};
+constexpr int kGameCount = sizeof(kGames) / sizeof(kGames[0]);
+
+constexpr int ID_FIRST_GAME = 101; // game i has id ID_FIRST_GAME + i
+constexpr int ID_CONSOLE = 200;
+constexpr int ID_EXIT = 201;
 
 HINSTANCE g_hInst = nullptr;
 HFONT g_titleFont = nullptr;
@@ -45,7 +61,7 @@ void RunGameWindow(HWND launcher, int (*run)(HINSTANCE, int)) {
     SetForegroundWindow(launcher);
 }
 
-// The games that only exist as console games run in a console window.
+// Console menu with every game
 void RunConsoleMenu(HWND launcher) {
     EnableWindow(launcher, FALSE);
     ShowWindow(launcher, SW_HIDE);
@@ -71,9 +87,9 @@ void RunConsoleMenu(HWND launcher) {
     SetForegroundWindow(launcher);
 }
 
-HWND AddButton(HWND parent, const char* text, int id, int y) {
+HWND AddButton(HWND parent, const char* text, int id, int x, int y, int w) {
     HWND b = CreateWindowA("BUTTON", text, WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
-        60, y, 280, 44, parent, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
+        x, y, w, 44, parent, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
         g_hInst, nullptr);
     SendMessageA(b, WM_SETFONT, reinterpret_cast<WPARAM>(g_buttonFont), TRUE);
     return b;
@@ -85,7 +101,7 @@ LRESULT CALLBACK LauncherProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         g_titleFont = CreateFontA(40, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
             DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
             CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
-        g_buttonFont = CreateFontA(20, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        g_buttonFont = CreateFontA(18, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
             DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
             CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
 
@@ -93,26 +109,28 @@ LRESULT CALLBACK LauncherProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             0, 20, 400, 56, hwnd, nullptr, g_hInst, nullptr);
         SendMessageA(title, WM_SETFONT, reinterpret_cast<WPARAM>(g_titleFont), TRUE);
 
-        AddButton(hwnd, "4x4 Tic-Tac-Toe", ID_4X4, 95);
-        AddButton(hwnd, "Memory Tic-Tac-Toe", ID_MEMORY, 150);
-        AddButton(hwnd, "Pyramid Tic-Tac-Toe", ID_PYRAMID, 205);
-        AddButton(hwnd, "SUS", ID_SUS, 260);
-        AddButton(hwnd, "Four-in-a-row", ID_FOURINROW, 315);
-        AddButton(hwnd, "More games (console)", ID_CONSOLE, 370);
-        AddButton(hwnd, "Exit", ID_EXIT, 440);
+        // Two columns of buttons: all the games, then the console menu
+        const int colX[2] = { 25, 205 };
+        const int width = 165;
+        int slot = 0;
+        for (int i = 0; i < kGameCount; ++i, ++slot)
+            AddButton(hwnd, kGames[i].label, ID_FIRST_GAME + i, colX[slot % 2], 90 + (slot / 2) * 52, width);
+        AddButton(hwnd, "More games (console)", ID_CONSOLE, colX[slot % 2], 90 + (slot / 2) * 52, width);
+        ++slot;
+
+        AddButton(hwnd, "Exit", ID_EXIT, 25, 90 + ((slot + 1) / 2) * 52 + 10, 345);
         return 0;
     }
-    case WM_COMMAND:
-        switch (LOWORD(wParam)) {
-        case ID_4X4:     RunGameWindow(hwnd, gui4x4::run_gui); break;
-        case ID_MEMORY:  RunGameWindow(hwnd, guimemory::run_gui); break;
-        case ID_PYRAMID: RunGameWindow(hwnd, guipyramid::run_gui); break;
-        case ID_SUS:       RunGameWindow(hwnd, guisus::run_gui); break;
-        case ID_FOURINROW: RunGameWindow(hwnd, guifourinrow::run_gui); break;
-        case ID_CONSOLE: RunConsoleMenu(hwnd); break;
-        case ID_EXIT:    DestroyWindow(hwnd); break;
-        }
+    case WM_COMMAND: {
+        int id = LOWORD(wParam);
+        if (id >= ID_FIRST_GAME && id < ID_FIRST_GAME + kGameCount)
+            RunGameWindow(hwnd, kGames[id - ID_FIRST_GAME].run);
+        else if (id == ID_CONSOLE)
+            RunConsoleMenu(hwnd);
+        else if (id == ID_EXIT)
+            DestroyWindow(hwnd);
         return 0;
+    }
     case WM_DESTROY:
         if (g_titleFont) DeleteObject(g_titleFont);
         if (g_buttonFont) DeleteObject(g_buttonFont);
@@ -137,7 +155,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
 
     HWND hwnd = CreateWindowA("NexoLauncher", "NEXO",
         WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX,
-        CW_USEDEFAULT, CW_USEDEFAULT, 400, 550,
+        CW_USEDEFAULT, CW_USEDEFAULT, 400, 480,
         nullptr, nullptr, hInstance, nullptr);
 
     ShowWindow(hwnd, nCmdShow);
