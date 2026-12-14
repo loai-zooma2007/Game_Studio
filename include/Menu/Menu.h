@@ -1,9 +1,11 @@
 #pragma once
 
-#include "FourInRow_Game.h"
 #include "SUS_Game.h"
+#include "FourInRow_Game.h"
 #include "_5x5TicTacToe.h"
 #include "4x4Tic-Tac-Toe.h"
+#include "Dimond_Game.h"
+#include "Misere_Game.h"
 #include "Pyramid_TicTacToe.h"
 #include "Word_TicTacToe.h"
 #include "Numerical_Game.h"
@@ -25,8 +27,12 @@ void display_menu()
         cout << "\n=================\n";
         cout << "=== Game Menu ===\n";
         cout << "=================\n";
+        cout << "1. SUS Game\n";
+        cout << "2. Four in a Row\n";
         cout << "3. 5x5 Tic-Tac-Toe\n";
         cout << "4. Word Tic-Tac-Toe\n";
+        cout << "5. Misere Tic-Tac-Toe\n";
+        cout << "6. Diamond Tic-Tac-Toe\n";
         cout << "7. 4x4 Tic-Tac-Toe\n";
         cout << "8. Pyramid Tic-Tac-Toe\n";
         cout << "9. Numerical Tic-Tac-Toe\n";
@@ -45,16 +51,22 @@ void display_menu()
         switch (choose)
         {
         case '1':
-            run_four_in_row_game();
+            run_sus_game();
             break;
         case '2':
-            run_sus_game();
+            run_four_in_row_game();
             break;
         case '3':
             run_5x5_tic_tac_toe_game();
             break;
         case '4':
             run_word_tic_tac_toe_game();
+            break;
+        case '5':
+            run_misere_game_console();
+            break;
+        case '6':
+            run_diamond_game_console();
             break;
         case '7':
             run_4x4_tic_tac_toe_game();

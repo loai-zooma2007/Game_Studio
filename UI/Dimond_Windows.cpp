@@ -145,7 +145,7 @@ namespace guiDiamond
         return DefWindowProcA(hwnd, msg, wParam, lParam);
     }
 
-    int RunDiamondWindow(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow)
+    int run_gui(HINSTANCE hInstance, int nCmdShow)
     {
         WNDCLASSA wc = {};
         wc.lpfnWndProc = WindowProc;

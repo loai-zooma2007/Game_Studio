@@ -28,6 +28,8 @@ set(GAME_SOURCES
     "src/Games/Vanishing_Game.cpp"
     "src/Games/SUS_Game.cpp"
     "src/Games/FourInRow_Game.cpp"
+    "src/Games/Misere_Game.cpp"
+    "src/Games/Dimond.cpp"
 )
 
 # ---------------------------------------------------------------
@@ -60,6 +62,8 @@ if(WIN32 AND BUILD_NEXO_GUI)
         UI/Pyramid-Windows.cpp
         UI/SUS-Windows.cpp
         UI/FourInRow-Windows.cpp
+        UI/Misere_Windows.cpp
+        UI/Dimond_Windows.cpp
         ${GAME_SOURCES}
     )
     target_include_directories(NEXO PRIVATE ${GAME_INCLUDE_DIRS})
