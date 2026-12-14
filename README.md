@@ -56,17 +56,17 @@
 ### Resource
 
 1. Games\
-   * _5x5TicTacToe.h
-   * 4x4Tic-Tac-Toe.h
-   * Dimond_Game.h
-   * FourInRow_Game.h
-   * Memory-Game.h
-   * Misere_Game.h
-   * Numerical_Game.h
-   * Pyramid_TicTacToe.h
-   * SUS_Game.h
-   * Vanishing_Game.h
-   * Word_TicTacToe.h
+   * _5x5TicTacToe.cpp
+   * 4x4Tic-Tac-Toe.cpp
+   * Dimond.cpp
+   * FourInRow_Game.cpp
+   * Memory-Game.cpp
+   * Misere_Game.cpp
+   * Numerical_Game.cpp
+   * Pyramid_TicTacToe.cpp
+   * SUS_Game.cpp
+   * Vanishing_Game.cpp
+   * Word_TicTacToe.cpp
 2. main.cpp
 
 ### Assets
