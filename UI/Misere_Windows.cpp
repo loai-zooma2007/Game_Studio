@@ -138,7 +138,7 @@ namespace guiMisere
         return DefWindowProcA(hwnd, msg, wParam, lParam);
     }
 
-    int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow)
+    int RunMisereWindow(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow)
     {
         WNDCLASSA wc = {};
         wc.lpfnWndProc = WindowProc;
