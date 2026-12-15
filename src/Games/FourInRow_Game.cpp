@@ -9,7 +9,6 @@ using namespace std;
 
 namespace
 {
-    // Try the centre column first: better moves first means more alpha-beta cut-offs.
     void order_moves(vector<Move<char>> &moves)
     {
         stable_sort(moves.begin(), moves.end(), [](const Move<char> &a, const Move<char> &b)

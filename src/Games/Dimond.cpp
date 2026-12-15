@@ -15,11 +15,16 @@ struct LineInfo
 };
 
 DiamondBoard::DiamondBoard()
-    : bgf::Board<char>(5, 5, BLANK) {}
+    : bgf::Board<char>(7, 7, BLANK) {}
+
+bool DiamondBoard::in_diamond(int r, int c)
+{
+    return (abs(r - 3) + abs(c - 3)) <= 3;
+}
 
 bool DiamondBoard::is_valid_cell(int x, int y) const
 {
-    return x >= 0 && x < rows && y >= 0 && y < columns;
+    return x >= 0 && x < rows && y >= 0 && y < columns && in_diamond(x, y);
 }
 
 bool DiamondBoard::update_board(const bgf::Move<char> &move)
@@ -177,6 +182,19 @@ int DiamondMinimaxPlayer::evaluate(const bgf::Board<char> &b) const
                     if (er < 0 || er >= b.get_rows() || ec < 0 || ec >= b.get_columns())
                         continue;
 
+                    // skip windows that touch cells outside the diamond
+                    bool inside = true;
+                    for (int k = 0; k < len; ++k)
+                    {
+                        if (!DiamondBoard::in_diamond(r + k * dx[d], c + k * dy[d]))
+                        {
+                            inside = false;
+                            break;
+                        }
+                    }
+                    if (!inside)
+                        continue;
+
                     int mine = 0, theirs = 0;
                     for (int k = 0; k < len; ++k)
                     {
@@ -288,6 +306,7 @@ optional<bgf::Move<char>> DiamondMinimaxPlayer::choose_move()
 
     return best_move;
 }
+
 DiamondConsoleUI::DiamondConsoleUI() : bgf::ConsoleUI<char>(3) {}
 
 array<shared_ptr<bgf::Player<char>>, 2> DiamondConsoleUI::setup_players()
@@ -315,7 +334,7 @@ array<shared_ptr<bgf::Player<char>>, 2> DiamondConsoleUI::setup_players()
 optional<bgf::Move<char>> DiamondConsoleUI::get_human_move(const bgf::Player<char> &player)
 {
     int x, y;
-    cout << player.get_name() << " (" << player.get_symbol() << "), enter row and column (0 to 4): ";
+    cout << player.get_name() << " (" << player.get_symbol() << "), enter row and column (0 to 6): ";
     if (!(cin >> x >> y))
     {
         cin.clear();

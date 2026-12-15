@@ -65,17 +65,17 @@ namespace
     };
 
     const GameEntry kGames[] = {
+        {"SUS", guisus::run_gui},
+        {"Four-in-a-row", guifourinrow::run_gui},
         {"5x5 Tic-Tac-Toe", gui5x5::run_gui},
         {"Word Tic-Tac-Toe", guiword::run_gui},
+        {"Misere Tic-Tac-Toe", guiMisere::run_gui},
+        {"Diamond Tic-Tac-Toe", guiDiamond::run_gui},
         {"4x4 Tic-Tac-Toe", gui4x4::run_gui},
         {"Pyramid Tic-Tac-Toe", guipyramid::run_gui},
         {"Numerical Tic-Tac-Toe", guinumerical::run_gui},
         {"Vanishing Tic-Tac-Toe", guivanishing::run_gui},
         {"Memory Game", guimemory::run_gui},
-        {"SUS", guisus::run_gui},
-        {"Four-in-a-row", guifourinrow::run_gui},
-        {"Misere Tic-Tac-Toe", guiMisere::run_gui},
-        {"Diamond Tic-Tac-Toe", guiDiamond::run_gui},
     };
     constexpr int kGameCount = sizeof(kGames) / sizeof(kGames[0]);
 

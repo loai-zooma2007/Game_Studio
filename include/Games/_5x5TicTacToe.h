@@ -15,6 +15,8 @@ private:
     int score_x = 0;
     int score_o = 0;
 
+    char other_symbol(char symbol) const;
+
 public:
     _5x5Board();
     bool update_board(const Move<char> &move) override;
@@ -28,9 +30,7 @@ public:
 
     bool is_over() const;
     int get_score(char symbol) const;
-    // Sequences of three that would contain (x, y) if it held `symbol`.
     int gain_at(int x, int y, char symbol) const;
-    // Most sequences `symbol` can complete with a single move.
     int best_gain(char symbol) const;
 };
 
@@ -39,6 +39,7 @@ class _5x5_AI_Player : public Player<char>
 private:
     char opponent_symbol() const;
     int evaluate(const _5x5Board &sim_board, bool is_maximizing) const;
+    void order_moves(const _5x5Board &board, vector<Move<char>> &moves) const;
     int minimax(_5x5Board &sim_board, int depth, int depth_limit, bool is_maximizing,
                 int alpha, int beta) const;
 

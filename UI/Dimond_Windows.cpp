@@ -9,9 +9,9 @@
 
 namespace guiDiamond
 {
-    const int N = 5;
-    const int CELL = 70;
-    const int GAP = 5;
+    const int N = 7;
+    const int CELL = 54;
+    const int GAP = 4;
     const int LEFT = 20;
     const int TOP = 95;
 
@@ -70,23 +70,25 @@ namespace guiDiamond
         {
 
             CreateWindowA("BUTTON", "New: Human vs AI", WS_VISIBLE | WS_CHILD,
-                          20, 15, 180, 35, hwnd, (HMENU)1, nullptr, nullptr);
+                          20, 15, 190, 35, hwnd, (HMENU)1, nullptr, nullptr);
             CreateWindowA("BUTTON", "New: 2 Players", WS_VISIBLE | WS_CHILD,
-                          210, 15, 180, 35, hwnd, (HMENU)2, nullptr, nullptr);
+                          222, 15, 190, 35, hwnd, (HMENU)2, nullptr, nullptr);
 
             g_statusText = CreateWindowA("STATIC", "Turn: Player X", WS_VISIBLE | WS_CHILD | SS_CENTER,
-                                         20, 60, 370, 25, hwnd, nullptr, nullptr, nullptr);
+                                         20, 60, 392, 25, hwnd, nullptr, nullptr, nullptr);
 
             // Large bold font for X and O
-            g_bigFont = CreateFontA(40, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+            g_bigFont = CreateFontA(30, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
                                     DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
                                     DEFAULT_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
 
-            // 5x5 grid buttons (IDs 100 to 124)
+            // 7x7 grid buttons (IDs 100 to 149)
             for (int r = 0; r < N; ++r)
             {
                 for (int c = 0; c < N; ++c)
                 {
+                    if (!DiamondBoard::in_diamond(r, c))
+                        continue;
                     int id = 100 + (r * N + c);
                     g_cells[r][c] = CreateWindowA("BUTTON", " ", WS_VISIBLE | WS_CHILD,
                                                   LEFT + c * (CELL + GAP), TOP + r * (CELL + GAP), CELL, CELL,
@@ -156,7 +158,7 @@ namespace guiDiamond
 
         HWND hwnd = CreateWindowA("DiamondWindow", "Diamond X-O",
                                   WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX,
-                                  CW_USEDEFAULT, CW_USEDEFAULT, 430, 535,
+                                  CW_USEDEFAULT, CW_USEDEFAULT, 465, 575,
                                   nullptr, nullptr, hInstance, nullptr);
 
         ShowWindow(hwnd, nCmdShow);

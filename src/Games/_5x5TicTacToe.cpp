@@ -6,44 +6,20 @@
 using namespace bgf;
 using namespace std;
 
-namespace
-{
-    constexpr int INF = 1000000;
-
-    // Moves that complete more sequences first, then moves nearer the centre:
-    // good moves first means more alpha-beta cut-offs.
-    void order_moves(const _5x5Board &board, vector<Move<char>> &moves)
-    {
-        vector<pair<int, Move<char>>> keyed;
-        keyed.reserve(moves.size());
-        for (const auto &m : moves)
-        {
-            int key = board.gain_at(m.get_x(), m.get_y(), m.get_symbol()) * 100 -
-                      (abs(m.get_x() - 2) + abs(m.get_y() - 2));
-            keyed.emplace_back(key, m);
-        }
-        stable_sort(keyed.begin(), keyed.end(),
-                    [](const auto &a, const auto &b)
-                    { return a.first > b.first; });
-        for (size_t i = 0; i < moves.size(); ++i)
-            moves[i] = keyed[i].second;
-    }
-
-    // How many plies the AI looks ahead; it plays the end of the game perfectly.
-    int pick_depth(int remaining_moves)
-    {
-        if (remaining_moves <= 9)
-            return remaining_moves;
-        if (remaining_moves <= 14)
-            return 5;
-        return 4;
-    }
-}
+// A number bigger than any possible score
+const int INF = 1000000;
 
 // ==================== _5x5Board ====================
 
 _5x5Board::_5x5Board() : Board<char>(5, 5, BLANK)
 {
+}
+
+char _5x5Board::other_symbol(char symbol) const
+{
+    if (symbol == 'X')
+        return 'O';
+    return 'X';
 }
 
 bool _5x5Board::is_over() const
@@ -61,15 +37,15 @@ int _5x5Board::gain_at(int x, int y, char symbol) const
     {
         for (int k = 0; k < 3; ++k)
         {
-            int sr = x - k * dr[d], sc = y - k * dc[d];
-            int er = sr + 2 * dr[d], ec = sc + 2 * dc[d];
-            if (!in_bounds(sr, sc) || !in_bounds(er, ec))
+            int start_r = x - k * dr[d], start_c = y - k * dc[d];
+            int end_r = start_r + 2 * dr[d], end_c = start_c + 2 * dc[d];
+            if (!in_bounds(start_r, start_c) || !in_bounds(end_r, end_c))
                 continue;
 
             bool all_same = true;
             for (int i = 0; i < 3 && all_same; ++i)
             {
-                int r = sr + i * dr[d], c = sc + i * dc[d];
+                int r = start_r + i * dr[d], c = start_c + i * dc[d];
                 char ch = (r == x && c == y) ? symbol : board[r][c];
                 all_same = (ch == symbol);
             }
@@ -198,8 +174,46 @@ char _5x5_AI_Player::_5x5_AI_Player::opponent_symbol() const
 int _5x5_AI_Player::_5x5_AI_Player::evaluate(const _5x5Board &sim_board, bool is_maximizing) const
 {
     int diff = sim_board.get_score(this->symbol) - sim_board.get_score(opponent_symbol());
-    int gain = sim_board.best_gain(is_maximizing ? this->symbol : opponent_symbol());
-    return diff * 100 + (is_maximizing ? gain : -gain) * 90;
+    int value = diff * 100;
+
+    if (is_maximizing)
+        value = value + sim_board.best_gain(this->symbol) * 90;
+    else
+        value = value - sim_board.best_gain(opponent_symbol()) * 90;
+
+    return value;
+}
+
+void _5x5_AI_Player::order_moves(const _5x5Board &board, vector<Move<char>> &moves) const
+{
+    vector<Move<char>> ordered;
+    int count = moves.size();
+
+    // 1) moves that complete at least one sequence
+    for (int i = 0; i < count; ++i)
+    {
+        if (board.gain_at(moves[i].get_x(), moves[i].get_y(), moves[i].get_symbol()) > 0)
+            ordered.push_back(moves[i]);
+    }
+
+    // 2) all the other moves: the centre first, then the ring around it, then the edge
+    for (int ring = 0; ring <= 2; ++ring)
+    {
+        for (int i = 0; i < count; ++i)
+        {
+            int dx = abs(moves[i].get_x() - 2);
+            int dy = abs(moves[i].get_y() - 2);
+            int distance = dx;
+            if (dy > dx)
+                distance = dy;
+
+            int gain = board.gain_at(moves[i].get_x(), moves[i].get_y(), moves[i].get_symbol());
+            if (distance == ring && gain == 0)
+                ordered.push_back(moves[i]);
+        }
+    }
+
+    moves = ordered;
 }
 
 int _5x5_AI_Player::_5x5_AI_Player::minimax(_5x5Board &sim_board, int depth, int depth_limit,
@@ -217,11 +231,17 @@ int _5x5_AI_Player::_5x5_AI_Player::minimax(_5x5Board &sim_board, int depth, int
     if (depth >= depth_limit)
         return evaluate(sim_board, is_maximizing);
 
-    char mover = is_maximizing ? this->symbol : opponent_symbol();
+    char mover = opponent_symbol();
+    if (is_maximizing)
+        mover = this->symbol;
+
     vector<Move<char>> moves = sim_board.get_valid_moves(mover);
     order_moves(sim_board, moves);
 
-    int best_score = is_maximizing ? -INF : INF;
+    int best_score = INF;
+    if (is_maximizing)
+        best_score = -INF;
+
     for (const auto &move : moves)
     {
         sim_board.update_board(move);
@@ -238,13 +258,15 @@ int _5x5_AI_Player::_5x5_AI_Player::minimax(_5x5Board &sim_board, int depth, int
             best_score = min(best_score, score);
             beta = min(beta, best_score);
         }
+
+        // The other player will never let the game reach this position
         if (alpha >= beta)
             break;
     }
     return best_score;
 }
 
-optional<Move<char>> _5x5_AI_Player::_5x5_AI_Player::choose_move()
+optional<Move<char>> _5x5_AI_Player::choose_move()
 {
     const Board<char> *board = this->get_board_ptr();
     if (!board)
@@ -260,7 +282,15 @@ optional<Move<char>> _5x5_AI_Player::_5x5_AI_Player::choose_move()
         return nullopt;
     order_moves(*sim_board, candidates);
 
-    int depth_limit = pick_depth(24 - sim_board->get_n_moves() - 1);
+    // How many moves ahead to look: more when the board is nearly full.
+    // With 9 moves or fewer left, the AI plays the rest of the game perfectly.
+    int remaining = 24 - sim_board->get_n_moves() - 1;
+    int depth_limit = 4;
+    if (remaining <= 14)
+        depth_limit = 5;
+    if (remaining <= 9)
+        depth_limit = remaining;
+
     int best_score = -INF;
     optional<Move<char>> best_move = nullopt;
 
